@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Sets – Visual Lab</title>
+<style>
+:root{--bg:#0d0612;--co:#ff5e7e;--em:#34e39a;--go:#ffd166;--tx:#fbeff5;--mut:#c3a9bd}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.6;overflow-x:hidden;
+  background:radial-gradient(60vmax 60vmax at 15% 20%,#ff5e7e30,transparent 70%),radial-gradient(60vmax 60vmax at 88% 80%,#34e39a26,transparent 70%),radial-gradient(70vmax 70vmax at 60% 40%,#7c3aed24,transparent 70%),var(--bg);
+  background-attachment:fixed}
+body.lock{overflow:hidden}
+h1,h2{font-family:"Palatino Linotype","Book Antiqua",Georgia,serif}
+code,.mono{font-family:ui-monospace,Consolas,Menlo,monospace}
+.mut{color:var(--mut)}
+#bg{position:fixed;inset:0;z-index:1;pointer-events:none}
+.wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 18px 50px}
+.logo{position:fixed;left:18px;top:16px;z-index:20;padding:8px 18px;border-radius:99px;background:#ffffff10;border:1px solid #ffffff22;backdrop-filter:blur(12px);font-weight:800;color:var(--go);text-decoration:none;letter-spacing:.03em}
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:16px}
+.rail a{position:relative;width:13px;height:13px;border-radius:50%;border:2px solid #ffffff88;transition:.25s}
+.rail a:hover,.rail a.on{background:var(--go);border-color:var(--go);box-shadow:0 0 14px var(--go);transform:scale(1.25)}
+.rail a::after{content:attr(data-t);position:absolute;right:24px;top:-5px;white-space:nowrap;font-size:.8rem;font-weight:700;background:#000a;padding:2px 10px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none}
+.rail a:hover::after{opacity:1}
+
+/* ---------- hero ---------- */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center;padding:90px 0 40px}
+.hero>*{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.hero>:nth-child(2){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.pill{display:inline-block;border:1px solid #ffd16688;color:var(--go);padding:7px 20px;border-radius:99px;background:#ffd16614;font-weight:700}
+h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1.05;margin:22px 0 16px;font-weight:900;background:linear-gradient(90deg,#ff8aa1,#ffd166 55%,#7dffc4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:520px;color:var(--mut);font-size:1.15rem;margin:0 0 28px}
+.btn{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;padding:13px 28px;margin:4px 6px 4px 0;color:#2a0f1d;background:linear-gradient(90deg,#ff7d96,#ffd166);box-shadow:0 8px 28px #ff5e7e44;text-decoration:none;display:inline-block;transition:transform .15s,box-shadow .15s}
+.btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 14px 34px #ff5e7e77}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:#ffffff10;color:#fff;box-shadow:none;border:1px solid #ffffff30}
+.btn.sm{padding:10px 20px}
+.glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);border-radius:26px;padding:22px}
+.orbit{position:relative;height:360px;overflow:hidden}
+.orbit i{position:absolute;top:60px;width:190px;height:190px;border-radius:50%;mix-blend-mode:screen}
+.oa{left:40px;background:radial-gradient(circle,#ff5e7ecc,#ff5e7e33);box-shadow:0 0 50px #ff5e7e88;animation:oa 6s ease-in-out infinite alternate}
+.ob{right:40px;background:radial-gradient(circle,#34e39acc,#34e39a33);box-shadow:0 0 50px #34e39a88;animation:ob 6s ease-in-out infinite alternate}
+@keyframes oa{to{transform:translateX(42px)}}
+@keyframes ob{to{transform:translateX(-42px)}}
+.of{position:absolute;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:#1b0f2b;border:2px solid #fff6;animation:fl 4s ease-in-out infinite alternate}
+.f1{left:80px;top:140px}
+.f4{right:80px;top:140px;animation-delay:-1s}
+.f2{left:calc(50% - 20px);top:105px;animation-delay:-2s;background:var(--go);color:#2a0f1d;box-shadow:0 0 24px var(--go)}
+.f3{left:calc(50% - 20px);top:170px;animation-delay:-3s;background:var(--go);color:#2a0f1d;box-shadow:0 0 24px var(--go)}
+@keyframes fl{to{transform:translateY(-14px)}}
+.ocap{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:700 1.05rem ui-monospace,Consolas,monospace;color:var(--go)}
+.olab{position:absolute;top:22px;font:900 1.6rem Georgia,serif}
+
+/* ---------- sections ---------- */
+section{padding:56px 0}
+h2{font-size:clamp(1.9rem,4.5vw,2.8rem);margin:0 0 8px;font-weight:900}
+html.js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+html.js .rv.in{opacity:1;transform:none}
+.flips{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.flip{perspective:900px;height:210px;cursor:pointer;outline:none}
+.flip>div{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.flip:hover>div,.flip:focus-visible>div,.flip.on>div{transform:rotateY(180deg)}
+.flip .fr,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:24px;display:flex;flex-direction:column;justify-content:center;border:1px solid #ffffff22}
+.flip .fr{background:linear-gradient(145deg,#ffffff14,#ffffff06)}
+.flip .bk{transform:rotateY(180deg);background:linear-gradient(145deg,#ff5e7e33,#34e39a22)}
+.flip h3{margin:0 0 6px;font:900 1.4rem Georgia,serif}
+.flip p{margin:0;color:var(--mut)}
+.flip pre{margin:0;font-size:1.05rem;color:var(--go);white-space:pre-wrap}
+.flip small{color:var(--mut);margin-top:10px}
+.tap{margin-top:12px;font-size:.8rem;color:var(--go);font-weight:700}
+
+/* ---------- simulator ---------- */
+.ops{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+.ops button{font:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--tx);background:#ffffff0d;border:1px solid #ffffff2a;border-radius:16px;padding:8px 16px;transition:.2s}
+.ops button b{font:900 1.5rem ui-monospace,Consolas,monospace;color:var(--go)}
+.ops button span{font-weight:700;line-height:1.2;text-align:left}
+.ops button small{display:block;font-weight:500;color:var(--mut)}
+.ops button.on{background:linear-gradient(90deg,#ff5e7e44,#ffd16633);border-color:var(--go);box-shadow:0 0 22px #ffd16644}
+.ins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.ins label{font-weight:800;display:block;margin-bottom:4px}
+input[type=text]{font:inherit;width:100%;padding:10px 14px;border-radius:12px;border:1px solid #ffffff30;background:#0006;color:#fff}
+input[type=text]:focus{outline:2px solid var(--go)}
+.sim{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.stage{position:relative;border-radius:20px;background:#0a0412bb;border:1px solid #ffffff1f;overflow:hidden}
+#venn{display:block;width:100%;height:auto}
+.rays{position:absolute;inset:-60%;background:repeating-conic-gradient(#ffd16644 0 8deg,#0000 8deg 24deg);opacity:0;pointer-events:none}
+.stage.win .rays{animation:rays 3.2s ease-out}
+@keyframes rays{0%{opacity:0;transform:rotate(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:rotate(90deg) scale(1)}}
+.ck{transition:transform .9s cubic-bezier(.34,1.5,.64,1),opacity .5s,filter .3s}
+.ck.hide{opacity:0}
+.ck circle{fill:#24132f;stroke:#ffffff88;stroke-width:2;transition:fill .3s,stroke .3s}
+.ck text{fill:#fff;font:800 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.ck.keep circle{fill:var(--em);stroke:#c8ffe6}
+.ck.keep text{fill:#06231a}
+.ck.keep{filter:drop-shadow(0 0 8px var(--em))}
+.ck.drop:not(.hide){opacity:.28}
+.ck.focus circle{stroke:var(--go);stroke-width:4}
+.tray{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;min-height:60px;margin-top:12px;padding:8px;border-radius:16px;background:#ffffff0a;border:1px dashed #34e39a88}
+.tb{font:900 2rem Georgia,serif;color:var(--go)}
+.tc{display:inline-flex;align-items:center;max-width:0;opacity:0;transform:scale(.2);overflow:hidden;white-space:nowrap;padding:0;font-weight:800;border-radius:99px;background:var(--em);color:#06231a;transition:all .6s cubic-bezier(.34,1.6,.64,1)}
+.tc.on{max-width:120px;opacity:1;transform:none;padding:6px 16px;margin:0 3px;box-shadow:0 0 18px #34e39a99}
+.te{display:none;color:var(--mut);font-weight:700}
+.te.on{display:inline}
+.tray.win{animation:win 1.2s ease}
+@keyframes win{30%{transform:scale(1.12);box-shadow:0 0 40px #ffd166aa}}
+#banner{position:absolute;left:0;right:0;top:10px;text-align:center;opacity:0;pointer-events:none;font:900 clamp(2.2rem,7vw,3.6rem)/1.1 Georgia,serif;background:linear-gradient(90deg,#ff8aa1,#ffd166,#7dffc4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#banner small{display:block;font:700 .9rem ui-monospace,Consolas,monospace;color:var(--tx);-webkit-text-fill-color:var(--tx)}
+#banner.show{animation:ban 3.8s forwards}
+@keyframes ban{0%{opacity:0;transform:scale(2)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.ring{position:absolute;left:50%;top:50%;width:20px;height:20px;border:3px solid var(--go);border-radius:50%;opacity:0;pointer-events:none}
+.ring.go{animation:ring 1.3s ease-out}
+@keyframes ring{from{opacity:.9;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(30)}}
+.msg{margin-top:12px;padding:12px 16px;border-radius:14px;border:1px dashed #ffd16688;background:#ffd16610;min-height:62px;font-weight:600}
+#code{background:#06020ccc;border:1px solid #ffffff1c;border-radius:14px;padding:8px 0;font-size:.95rem}
+#code div{padding:6px 14px;border-left:4px solid transparent;white-space:pre;overflow-x:auto;color:#e6d4e0}
+#code div.on{background:linear-gradient(90deg,#ff5e7e55,#0000);border-left-color:var(--go);color:#fff}
+#code i{font-style:normal;color:#7a6577;margin-right:12px}
+#code .op{color:var(--go);font-weight:900}
+.cons{margin-top:12px;background:#02010a;border-radius:14px;padding:12px 14px;min-height:96px;color:var(--em);white-space:pre-wrap;font-size:.95rem}
+.cons .pr{color:#8a7788}
+.cons b{color:#fff;font-size:1.3rem}
+.alt{margin-top:10px;font-size:.92rem;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.ctl label{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mut)}
+input[type=range]{accent-color:var(--co);width:120px}
+.pg{height:6px;border-radius:9px;background:#ffffff1a;margin-top:16px;overflow:hidden}
+.pg div{height:100%;width:0;background:linear-gradient(90deg,var(--co),var(--go),var(--em));transition:width .3s}
+
+/* ---------- quiz ---------- */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:20px}
+.qs h3{margin:0 0 12px;font-size:1.05rem}
+.qs button{display:block;width:100%;text-align:left;font:inherit;font-weight:600;color:var(--tx);background:#ffffff0e;border:1px solid #ffffff26;border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:.2s}
+.qs button:hover{background:#ffffff1c}
+.qs button.right{background:#34e39a44;border-color:var(--em)}
+.qs button.wrong{background:#ff5e7e44;border-color:var(--co)}
+.why{min-height:24px;font-weight:700;color:var(--em)}
+footer{text-align:center;color:var(--mut);font-weight:600;padding-top:30px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+
+/* ---------- intro overlay ---------- */
+#intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
+#intro.open{background:transparent;pointer-events:none}
+#blinds{position:absolute;inset:0;display:flex}
+.bl{flex:1;margin-right:-1px;background:linear-gradient(#0d0612,#1c0b27);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#intro.open .bl:nth-child(odd){transform:translateY(-101%)}
+#intro.open .bl:nth-child(even){transform:translateY(101%)}
+.icore{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;transition:opacity .4s}
+#intro.open .icore,#intro.open #iskip{opacity:0}
+#iv{position:relative;width:420px;height:200px;max-width:92vw}
+.ca,.cb{position:absolute;top:10px;width:180px;height:180px;border-radius:50%;border:3px solid;transition:left 1.6s cubic-bezier(.6,0,.2,1)}
+.ca{left:0;border-color:var(--co);background:#ff5e7e22;box-shadow:0 0 40px #ff5e7e66}
+.cb{left:240px;border-color:var(--em);background:#34e39a22;box-shadow:0 0 40px #34e39a66}
+#iv.join .ca{left:60px}
+#iv.join .cb{left:180px}
+.ic{position:absolute;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:#1b0f2b;border:2px solid #fff4;opacity:0;transition:all 1s cubic-bezier(.34,1.5,.64,1)}
+.c1{left:-60px;top:-50px}
+.c2{left:520px;top:-40px}
+.c3{left:-40px;top:260px}
+.c4{left:500px;top:250px}
+#iv.fly .ic{opacity:1}
+#iv.fly .c1{left:101px;top:81px}
+#iv.fly .c2{left:191px;top:56px}
+#iv.fly .c3{left:191px;top:106px}
+#iv.fly .c4{left:281px;top:81px}
+#iv.hit .c2,#iv.hit .c3{background:var(--go);border-color:var(--go);color:#2a0f1d;box-shadow:0 0 26px var(--go)}
+.inum{font:900 clamp(64px,14vw,150px)/1 Georgia,serif;margin-top:20px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#ff8aa1,#ffd166,#7dffc4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.istat{font:700 1.05rem ui-monospace,Consolas,monospace;color:var(--mut);margin-top:6px;min-height:28px}
+#iskip{position:absolute;right:22px;bottom:24px;z-index:2}
+
+@media(max-width:860px){
+  .hero,.sim,.flips,.ins{grid-template-columns:1fr}
+  .rail{display:none}
+  .orbit{height:330px}
+}
+@media(max-width:600px){#iv{transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+  html.js .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body class="lock">
+<canvas id="bg"></canvas>
+
+<div id="intro">
+  <div id="blinds"><i class="bl"></i><i class="bl"></i><i class="bl"></i><i class="bl"></i><i class="bl"></i><i class="bl"></i><i class="bl"></i><i class="bl"></i><i class="bl"></i><i class="bl"></i></div>
+  <div class="icore">
+    <div id="iv">
+      <i class="ca"></i><i class="cb"></i>
+      <span class="ic c1">1</span><span class="ic c2">2</span><span class="ic c3">3</span><span class="ic c4">4</span>
+    </div>
+    <div class="inum" id="inum">0%</div>
+    <div class="istat" id="istat">Creating two sets…</div>
+  </div>
+  <button class="btn ghost sm" id="iskip">Skip</button>
+</div>
+
+<a class="logo" href="#top">∩ Sets Lab</a>
+<nav class="rail" aria-label="Sections">
+  <a href="#top" data-t="Intro" class="on"></a>
+  <a href="#facts" data-t="3 facts"></a>
+  <a href="#lab" data-t="Simulator"></a>
+  <a href="#quiz" data-t="Quiz"></a>
+</nav>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div>
+      <span class="pill">Topic 14 · Sets</span>
+      <h1>Every item shows up only once.</h1>
+      <p class="lead">A set is a bag of unique things. Python uses sets to throw away repeats and to compare two groups in a flash. Come play with them.</p>
+      <a class="btn" href="#lab">Open the lab ↓</a>
+      <a class="btn ghost" href="#facts">See 3 facts</a>
+    </div>
+    <div class="glass orbit" aria-hidden="true">
+      <span class="olab" style="left:30px;color:var(--co)">A</span>
+      <span class="olab" style="right:30px;color:var(--em)">B</span>
+      <i class="oa"></i><i class="ob"></i>
+      <span class="of f1">1</span><span class="of f2">2</span><span class="of f3">3</span><span class="of f4">4</span>
+      <div class="ocap">{1, 2, 3} &amp; {2, 3, 4} = {2, 3}</div>
+    </div>
+  </section>
+
+  <section id="facts">
+    <h2 class="rv">Three facts about sets</h2>
+    <p class="mut rv">Hover (or tap) a card to flip it and see the code.</p>
+    <div class="flips">
+      <div class="flip rv" tabindex="0"><div>
+        <div class="fr"><h3>Only unique items</h3><p>Repeats disappear on their own.</p><span class="tap">flip me ↻</span></div>
+        <div class="bk"><pre class="mono">{1, 1, 2, 2}
+→ {1, 2}</pre><small>Duplicates are removed automatically.</small></div>
+      </div></div>
+      <div class="flip rv" tabindex="0"><div>
+        <div class="fr"><h3>No order, no index</h3><p>You can't ask for the "first" item.</p><span class="tap">flip me ↻</span></div>
+        <div class="bk"><pre class="mono">s = {5, 8}
+s[0]  → TypeError</pre><small>Sets are unordered, so there is no position.</small></div>
+      </div></div>
+      <div class="flip rv" tabindex="0"><div>
+        <div class="fr"><h3>Math-style operations</h3><p>Join, compare and subtract groups.</p><span class="tap">flip me ↻</span></div>
+        <div class="bk"><pre class="mono">A | B   A &amp; B
+A - B   A ^ B</pre><small>Union, intersection, difference, symmetric difference.</small></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="lab">
+    <h2 class="rv">Set Operations Lab</h2>
+    <p class="mut rv">Pick an operation, type your own items, then press Next. Each item drops into the Venn diagram and Python decides: keep or skip.</p>
+    <div class="glass rv">
+      <div class="ops" id="ops"></div>
+      <div class="ins">
+        <div><label for="inA" style="color:var(--co)">Set A (up to 5 items)</label><input type="text" id="inA" value="1, 2, 3"></div>
+        <div><label for="inB" style="color:var(--em)">Set B (up to 5 items)</label><input type="text" id="inB" value="2, 3, 4"></div>
+      </div>
+      <div class="sim">
+        <div>
+          <div class="stage" id="stage">
+            <div class="rays"></div>
+            <svg id="venn" viewBox="0 0 520 280" role="img" aria-label="Venn diagram of sets A and B">
+              <circle cx="195" cy="140" r="112" fill="#ff5e7e" fill-opacity=".26" stroke="#ff5e7e" stroke-width="3"/>
+              <circle cx="325" cy="140" r="112" fill="#34e39a" fill-opacity=".26" stroke="#34e39a" stroke-width="3"/>
+              <text x="100" y="26" font-size="22" font-weight="900" fill="#ff5e7e" font-family="Georgia,serif">A</text>
+              <text x="410" y="26" font-size="22" font-weight="900" fill="#34e39a" font-family="Georgia,serif">B</text>
+              <g id="chips"></g>
+            </svg>
+            <div id="banner"></div>
+            <div class="ring" id="ring"></div>
+          </div>
+          <div class="tray" id="tray"><span class="tb">{</span><span id="tchips"></span><span class="te" id="te">empty set()</span><span class="tb">}</span></div>
+          <div class="msg" id="msg"></div>
+        </div>
+        <div>
+          <div id="code" class="mono"></div>
+          <div class="cons mono" id="out"></div>
+          <div class="alt" id="alt"></div>
+        </div>
+      </div>
+      <div class="pg"><div id="prog"></div></div>
+      <div class="ctl">
+        <button class="btn sm" id="next">Next</button>
+        <button class="btn sm ghost" id="play">Play</button>
+        <button class="btn sm ghost" id="reset">Reset</button>
+        <label>Slow <input type="range" id="spd" min="1" max="5" value="3"> Fast</label>
+        <span id="count" style="margin-left:auto;font-weight:800;color:var(--go)"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2 class="rv">Quick check</h2>
+    <div class="qs" id="qs"></div>
+  </section>
+
+  <footer>Made by Vivek · Python Concept-to-Experience Challenge · Topic 14: Sets</footer>
+</main>
+
+<script>
+document.documentElement.classList.add('js');
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const raw = (s, n = 5) => s.split(',').map(x => x.trim()).filter(x => x !== '').slice(0, n);
+const uniq = a => [...new Set(a)];
+const fmt = x => /^-?\d+(\.\d+)?$/.test(x) ? x : "'" + x + "'";
+const sstr = a => a.length ? '{' + a.map(fmt).join(', ') + '}' : 'set()';
+const sortv = a => a.every(x => !isNaN(x)) ? a.slice().sort((p, q) => p - q) : a;
+const short = v => v.length > 4 ? v.slice(0, 3) + '…' : v;
+
+/* ---------- background: connected dots, floating symbols, confetti ---------- */
+const cv = $('#bg'), cx = cv.getContext('2d');
+let W = 0, H = 0, P = [], conf = [], mx = -999, my = -999;
+const SYM = '1 2 3 { } & | ^'.split(' ');
+const COL = ['255,209,102', '255,138,161', '125,255,196'];
+
+function resize() {
+  W = cv.width = innerWidth;
+  H = cv.height = innerHeight;
+  const n = Math.min(60, Math.round(W * H / 22000));
+  P = Array.from({ length: n }, (_, k) => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4,
+    r: 1 + Math.random() * 1.8,
+    g: k % 6 === 0 ? SYM[k % SYM.length] : null,
+    c: COL[k % 3]
+  }));
+}
+resize();
+addEventListener('resize', resize);
+addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+function confetti(n) {
+  if (reduce) return;
+  const cs = ['#ffd166', '#ff5e7e', '#34e39a', '#ffffff'];
+  for (let k = 0; k < n; k++) {
+    conf.push({
+      x: Math.random() * W, y: -20 - Math.random() * H * .5,
+      vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3,
+      a: Math.random() * 6, va: (Math.random() - .5) * .3,
+      w: 6 + Math.random() * 7, h: 10 + Math.random() * 8, c: cs[k % 4]
+    });
+  }
+}
+
+(function loop() {
+  cx.clearRect(0, 0, W, H);
+  for (const p of P) {
+    if (!reduce) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    }
+    if (p.g) {
+      cx.fillStyle = `rgba(${p.c},.5)`;
+      cx.font = '700 17px ui-monospace,monospace';
+      cx.fillText(p.g, p.x, p.y);
+    } else {
+      cx.fillStyle = `rgba(${p.c},.18)`;
+      cx.beginPath(); cx.arc(p.x, p.y, p.r * 3, 0, 6.283); cx.fill();
+      cx.fillStyle = `rgba(${p.c},.9)`;
+      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+    }
+  }
+  cx.lineWidth = 1;
+  for (let a = 0; a < P.length; a++) {
+    for (let b = a + 1; b < P.length; b++) {
+      const d = Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y);
+      if (d < 125) {
+        cx.strokeStyle = `rgba(255,220,200,${(1 - d / 125) * .22})`;
+        cx.beginPath(); cx.moveTo(P[a].x, P[a].y); cx.lineTo(P[b].x, P[b].y); cx.stroke();
+      }
+    }
+    const dm = Math.hypot(P[a].x - mx, P[a].y - my);
+    if (dm < 170) {
+      cx.strokeStyle = `rgba(255,209,102,${(1 - dm / 170) * .6})`;
+      cx.beginPath(); cx.moveTo(P[a].x, P[a].y); cx.lineTo(mx, my); cx.stroke();
+      if (!reduce) {
+        P[a].vx = Math.max(-1, Math.min(1, P[a].vx + (mx - P[a].x) * .00004));
+        P[a].vy = Math.max(-1, Math.min(1, P[a].vy + (my - P[a].y) * .00004));
+      }
+    }
+  }
+  conf = conf.filter(c => c.y < H + 30);
+  for (const c of conf) {
+    c.x += c.vx + Math.sin(c.a) * .8; c.y += c.vy; c.a += c.va;
+    cx.save(); cx.translate(c.x, c.y); cx.rotate(c.a);
+    cx.fillStyle = c.c; cx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    cx.restore();
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- simulator ---------- */
+const OPS = {
+  '|': { n: 'Union', s: 'everything together', rule: 'in A or in B', f: (a, b) => a || b, m: 'union' },
+  '&': { n: 'Intersection', s: 'only shared items', rule: 'in A and in B', f: (a, b) => a && b, m: 'intersection' },
+  '-': { n: 'Difference', s: 'in A, not in B', rule: 'in A but not in B', f: (a, b) => a && !b, m: 'difference' },
+  '^': { n: 'Symmetric diff.', s: 'in only one set', rule: 'in exactly one set', f: (a, b) => a !== b, m: 'symmetric_difference' }
+};
+let op = '&', A = [], B = [], items = [], steps = [], idx = -1, timer = null, wasFin = false;
+
+$('#ops').innerHTML = Object.keys(OPS).map(k =>
+  `<button data-op="${esc(k)}" class="${k === op ? 'on' : ''}"><b>${esc(k)}</b><span>${OPS[k].n}<small>${OPS[k].s}</small></span></button>`
+).join('');
+$('#ops').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  op = btn.dataset.op;
+  document.querySelectorAll('#ops button').forEach(x => x.classList.toggle('on', x === btn));
+  build();
+});
+$('#inA').addEventListener('input', build);
+$('#inB').addEventListener('input', build);
+
+function build() {
+  stop(); wasFin = false;
+  const o = OPS[op];
+  const ra = raw($('#inA').value), rb = raw($('#inB').value);
+  A = uniq(ra); B = uniq(rb);
+  const dup = ra.length > A.length || rb.length > B.length;
+  const onlyA = A.filter(x => !B.includes(x));
+  const both = A.filter(x => B.includes(x));
+  const onlyB = B.filter(x => !A.includes(x));
+  const pos = {};
+  [[onlyA, 148], [both, 260], [onlyB, 372]].forEach(([arr, x]) =>
+    arr.forEach((v, k) => { pos[v] = { x, y: 140 + (k - (arr.length - 1) / 2) * 36 }; }));
+  items = [...A, ...onlyB].map(v => {
+    const inA = A.includes(v), inB = B.includes(v);
+    return { v, a: inA, b: inB, keep: o.f(inA, inB), ...pos[v] };
+  });
+
+  $('#chips').innerHTML = items.map((it, k) =>
+    `<g class="ck hide" id="c${k}" style="transform:translate(${it.x}px,-30px)"><circle r="17"/><text>${esc(short(it.v))}</text></g>`).join('');
+  $('#tchips').innerHTML = items.map((it, k) =>
+    it.keep ? `<span class="tc" id="t${k}">${esc(fmt(it.v))}</span>` : '').join('');
+
+  const lines = [
+    'A = ' + esc(sstr(A)),
+    'B = ' + esc(sstr(B)),
+    `result = A <span class="op">${esc(op)}</span> B`,
+    'print(result)'
+  ];
+  $('#code').innerHTML = lines.map((t, n) => `<div><i>${n + 1}</i>${t}</div>`).join('');
+  $('#alt').innerHTML = `Same thing: <code>A.${o.m}(B)</code>`;
+
+  steps = [];
+  steps.push({ l: 0, sa: 1, sb: 0, k: -1,
+    msg: `A is created with ${A.length} unique item(s).` + (dup ? ' Repeated values were removed automatically!' : '') });
+  steps.push({ l: 1, sa: 1, sb: 1, k: -1,
+    msg: 'B is created. Items found in both sets land in the middle, where the circles overlap.' });
+  steps.push({ l: 2, sa: 1, sb: 1, k: -1,
+    msg: `A ${op} B is the ${o.n}: ${o.s}. Python now checks every item.` });
+  const res = [];
+  items.forEach((it, k) => {
+    if (it.keep) res.push(it.v);
+    steps.push({ l: 2, sa: 1, sb: 1, k,
+      msg: `Item ${fmt(it.v)} is ${it.a ? 'in A' : 'not in A'} and ${it.b ? 'in B' : 'not in B'}. Rule: "${o.rule}". ${it.keep ? 'Keep it ✅' : 'Skip it ❌'}` });
+  });
+  steps.push({ l: 3, sa: 1, sb: 1, k: items.length, out: sstr(sortv(res)),
+    msg: `Done! The result has ${res.length} item(s). (Python may print set items in any order.)` });
+  idx = -1;
+  draw();
+}
+
+function draw() {
+  const s = steps[idx] || { l: -1, sa: 0, sb: 0, k: -2, msg: 'Press Next to run the first line of code.' };
+  document.querySelectorAll('#code div').forEach((d, n) => d.classList.toggle('on', n === s.l));
+  items.forEach((it, k) => {
+    const c = $('#c' + k);
+    const vis = (s.sa && it.a) || (s.sb && it.b);
+    const done = k <= s.k;
+    c.classList.toggle('hide', !vis);
+    c.style.transform = `translate(${it.x}px,${vis ? it.y : -30}px)`;
+    c.classList.toggle('keep', done && it.keep);
+    c.classList.toggle('drop', done && !it.keep);
+    c.classList.toggle('focus', k === s.k);
+    const t = $('#t' + k);
+    if (t) t.classList.toggle('on', done && it.keep);
+  });
+  const fin = s.out !== undefined;
+  $('#te').classList.toggle('on', fin && s.out === 'set()');
+  $('#msg').textContent = s.msg;
+  $('#out').innerHTML = fin
+    ? `<span class="pr">&gt;&gt;&gt; print(result)</span>\n<b>${esc(s.out)}</b>`
+    : '<span class="pr">Output will appear here…</span>';
+  $('#count').textContent = `Step ${Math.max(idx + 1, 0)} / ${steps.length}`;
+  $('#prog').style.width = ((idx + 1) / steps.length * 100) + '%';
+  $('#next').disabled = idx >= steps.length - 1;
+  if (fin && !wasFin) finale(s.out);
+  wasFin = fin;
+}
+
+function restart(sel, cls) {
+  const el = $(sel);
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function decode(el, txt) {
+  if (reduce) { el.textContent = txt; return; }
+  const ch = '0123456789{}&|^-', t0 = performance.now();
+  const iv = setInterval(() => {
+    const p = (performance.now() - t0) / 900;
+    el.textContent = [...txt].map((c, k) =>
+      (p > (k + 1) / txt.length || c === ' ' || c === ',') ? c : ch[Math.random() * ch.length | 0]).join('');
+    if (p >= 1) { el.textContent = txt; clearInterval(iv); }
+  }, 40);
+}
+
+function finale(out) {
+  const bn = $('#banner');
+  bn.innerHTML = `<span id="bt"></span><small>A ${esc(op)} B</small>`;
+  restart('#banner', 'show');
+  decode($('#bt'), out);
+  restart('#ring', 'go');
+  restart('#stage', 'win');
+  restart('#tray', 'win');
+  confetti(150);
+}
+
+const delay = () => 2200 - $('#spd').value * 400;
+function stop() {
+  clearTimeout(timer);
+  timer = null;
+  $('#play').textContent = 'Play';
+}
+function tick() {
+  if (idx >= steps.length - 1) { stop(); return; }
+  idx++;
+  draw();
+  timer = setTimeout(tick, delay());
+}
+$('#next').addEventListener('click', () => {
+  stop();
+  if (idx < steps.length - 1) { idx++; draw(); }
+});
+$('#play').addEventListener('click', () => {
+  if (timer) { stop(); return; }
+  if (idx >= steps.length - 1) { idx = -1; wasFin = false; draw(); }
+  $('#play').textContent = 'Pause';
+  tick();
+});
+$('#reset').addEventListener('click', () => {
+  stop();
+  idx = -1;
+  wasFin = false;
+  draw();
+});
+build();
+
+/* ---------- flip cards (tap on phones) ---------- */
+document.querySelectorAll('.flip').forEach(f =>
+  f.addEventListener('click', () => f.classList.toggle('on')));
+
+/* ---------- quiz ---------- */
+const Q = [
+  { q: 'What is {1, 2, 3} & {2, 3, 4} ?', o: ['{1, 2, 3, 4}', '{2, 3}', '{1, 4}'], a: 1, w: '& keeps only the items found in both sets.' },
+  { q: 'What does {1, 1, 2, 2} become in Python?', o: ['{1, 1, 2, 2}', '{1, 2}', 'An error'], a: 1, w: 'A set keeps each value only once.' },
+  { q: 'What happens with s[0] when s is a set?', o: ['Returns the first item', 'TypeError: sets have no index'], a: 1, w: 'Sets are unordered, so there is no position to ask for.' }
+];
+$('#qs').innerHTML = Q.map((x, n) =>
+  `<div class="glass rv" data-q="${n}"><h3>${esc(x.q)}</h3>` +
+  x.o.map((t, k) => `<button data-o="${k}">${esc(t)}</button>`).join('') +
+  `<div class="why"></div></div>`).join('');
+$('#qs').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const card = btn.closest('.glass');
+  const x = Q[+card.dataset.q], k = +btn.dataset.o;
+  card.querySelectorAll('button').forEach(t => t.classList.remove('right', 'wrong'));
+  btn.classList.add(k === x.a ? 'right' : 'wrong');
+  card.querySelector('.why').textContent = k === x.a ? 'Correct! ' + x.w : 'Not quite, try again.';
+});
+
+/* ---------- reveal on scroll + side rail ---------- */
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  const rails = [...document.querySelectorAll('.rail a')];
+  const so = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const href = '#' + e.target.id;
+        rails.forEach(a => a.classList.toggle('on', a.getAttribute('href') === href));
+      }
+    });
+  }, { threshold: 0.35 });
+  ['top', 'facts', 'lab', 'quiz'].forEach(id => so.observe(document.getElementById(id)));
+} else {
+  document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
+}
+</script>
+
+<script>
+/* intro: two sets slide together, items fly in, {2, 3} glows, then shutters open */
+(function () {
+  const intro = document.getElementById('intro');
+  const iv = document.getElementById('iv');
+  const num = document.getElementById('inum');
+  const stat = document.getElementById('istat');
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const DUR = reduce ? 300 : 2600;
+  const t0 = performance.now();
+  const msgs = [
+    [0, 'Creating two sets…'],
+    [35, 'Dropping in items…'],
+    [72, 'Common items found: {2, 3}'],
+    [100, 'A & B = {2, 3}']
+  ];
+  let done = false;
+
+  function finish() {
+    if (done) return;
+    done = true;
+    intro.classList.add('open');
+    document.body.classList.remove('lock');
+    setTimeout(() => intro.remove(), 1000);
+  }
+
+  document.getElementById('iskip').addEventListener('click', finish);
+
+  function step(now) {
+    if (done) return;
+    const t = Math.min(1, (now - t0) / DUR);
+    const p = Math.round(t * 100);
+    if (p >= 8) iv.classList.add('join');
+    if (p >= 35) iv.classList.add('fly');
+    if (p >= 72) iv.classList.add('hit');
+    num.textContent = p + '%';
+    stat.textContent = msgs.filter(m => p >= m[0]).pop()[1];
+    if (t < 1) requestAnimationFrame(step);
+    else setTimeout(finish, 500);
+  }
+  requestAnimationFrame(step);
+  setTimeout(finish, 4000); /* safety: the page is never blocked for long */
+})();
+</script>
+</body>
+</html>
